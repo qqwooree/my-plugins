@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Мои плагины</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.2.8/400.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.2.8/600.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5.2.7/800.css" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--bg:#dedfdf;--card:#f1f2f2;--ink:#141514;--dark:#2f302f;--text2:#4f5251;--line:#b9bcbb;--soft:#c9cccb;--paper:#f4f5f5;--show:"Inter Tight",Inter,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main,header{max-width:760px;margin:auto;padding-inline:18px}
+header{padding-top:32px}
+h1,h2{font-family:var(--show);font-weight:800;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(40px,10vw,60px);line-height:1}
+#count{margin:12px 0 14px;font-size:20px;color:var(--text2);min-height:29px}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:5px;min-height:14px}
+#strip i{height:14px;border-radius:4px;background:var(--soft);transition:background .25s}
+#strip i.on{background:var(--dark)}
+nav{display:flex;gap:8px;margin:22px 0 4px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{min-height:46px;padding:8px 18px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+nav .btn{padding-inline:clamp(12px,4vw,18px)}
+.btn[aria-pressed=true],.btn.go{background:var(--dark);border-color:var(--dark);color:var(--paper)}
+h2{font-size:30px;line-height:1.1;margin-top:36px}
+h3{font-size:16px;font-weight:600;color:var(--text2);margin:22px 0 10px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);align-items:start}
+.lamp{width:52px;height:52px;padding:0;border-radius:12px;border:1.5px solid #8f9391;background:#fff;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.lamp svg{width:26px;height:26px;opacity:0}
+.done .lamp{background:var(--dark);border-color:var(--dark)}
+.done .lamp svg{opacity:1}
+.head{display:block;width:100%;min-height:52px;text-align:start;background:none;border:0;padding:2px 0;border-radius:6px}
+.head b{display:block;font-family:var(--show);font-size:21px;font-weight:800;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere}
+.head span{display:block;color:var(--text2);font-size:16px;overflow-wrap:anywhere}
+.head .my{color:var(--ink)}
+.more{grid-column:1/-1;display:grid;gap:12px;padding:12px 0 4px}
+label{display:grid;gap:5px;color:var(--text2);font-size:15px}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:17px}
+textarea{min-height:104px;resize:vertical;line-height:1.45}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.foot label{flex:0 1 190px}
+form{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:38px 0 28px}
+form h2{margin:0;font-size:26px}
+#msg{color:var(--text2);padding:18px 0;margin:0}
+#bar{position:sticky;bottom:0;max-width:760px;margin:auto;padding:0 18px 14px;pointer-events:none}
+#bar div{pointer-events:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--dark);color:var(--paper);border-radius:14px;padding:10px 10px 10px 16px}
+#bar .btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+[hidden]{display:none!important}
+@media(min-width:620px){form{grid-template-columns:1fr 1fr}form h2,form .btn{grid-column:1/-1}form .btn{justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Мои плагины</h1><p id="count" role="status"></p><div id="strip" aria-hidden="true"></div>
+<nav aria-label="Что показать"><button class="btn" data-f="all">Все</button><button class="btn" data-f="todo">Осталось</button><button class="btn" data-f="done">Пройдено</button></nav></header>
+<main><p id="msg">Загружаю список…</p><div id="list"></div>
+<form id="add"><h2>Добавить плагин</h2><label>Название<input id="fn" maxlength="80" autocomplete="off" required></label><label>Фирма<input id="fm" maxlength="60" autocomplete="off" list="makers" placeholder="например, FabFilter"></label><datalist id="makers"></datalist><button class="btn go">Добавить</button></form></main>
+<div id="bar" hidden><div><span id="say" role="status"></span><button class="btn go" id="act"></button></div></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+{
+// Хранилище: облако Telegram. Общий список зашит здесь, а отметки, заметки и свои плагины видны только владельцу аккаунта.
+const BASE = new Map([["decapitator",{"n":"Decapitator","maker":"Soundtoys","group":"Грязь и плотность","line":"Делает звук плотнее и грязнее","order":1,"done":false,"date":"","note":""}],["radiator",{"n":"Radiator","maker":"Soundtoys","group":"Грязь и плотность","line":"Мягкое тепло старого пульта и две ручки: низ и верх","order":2,"done":false,"date":"","note":""}],["littleradiator",{"n":"Little Radiator","maker":"Soundtoys","group":"Грязь и плотность","line":"Одна ручка тепла","order":3,"done":false,"date":"","note":""}],["devilloc",{"n":"Devil-Loc","maker":"Soundtoys","group":"Грязь и плотность","line":"Две ручки, которые расплющивают барабаны","order":4,"done":false,"date":"","note":""}],["devillocdeluxe",{"n":"Devil-Loc Deluxe","maker":"Soundtoys","group":"Грязь и плотность","line":"Тоже расплющивает, но им можно управлять","order":5,"done":false,"date":"","note":""}],["echoboy",{"n":"EchoBoy","maker":"Soundtoys","group":"Эхо","line":"Эхо на все случаи","order":6,"done":false,"date":"","note":""}],["primaltap",{"n":"PrimalTap","maker":"Soundtoys","group":"Эхо","line":"Старое грязное эхо, которое умеет замораживать звук","order":7,"done":false,"date":"","note":""}],["littleprimaltap",{"n":"Little PrimalTap","maker":"Soundtoys","group":"Эхо","line":"Простое сломанное эхо, на котором играют руками","order":8,"done":false,"date":"","note":""}],["crystallizer",{"n":"Crystallizer","maker":"Soundtoys","group":"Эхо","line":"Режет звук на куски, переворачивает и меняет высоту","order":9,"done":false,"date":"","note":""}],["microshift",{"n":"MicroShift","maker":"Soundtoys","group":"Ширина и голос","line":"Делает звук широким без эха","order":10,"done":false,"date":"","note":""}],["littlemicroshift",{"n":"Little MicroShift","maker":"Soundtoys","group":"Ширина и голос","line":"Та же ширина, но с тремя кнопками","order":11,"done":false,"date":"","note":""}],["littlealterboy",{"n":"Little AlterBoy","maker":"Soundtoys","group":"Ширина и голос","line":"Меняет высоту голоса и «размер» человека","order":12,"done":false,"date":"","note":""}],["filterfreak",{"n":"FilterFreak 1 и 2","maker":"Soundtoys","group":"Движение","line":"Закрывает и открывает звук, как дверь в клуб","order":13,"done":false,"date":"","note":""}],["phasemistress",{"n":"PhaseMistress","maker":"Soundtoys","group":"Движение","line":"Звук плывёт и закручивается, как в старом роке","order":14,"done":false,"date":"","note":""}],["tremolator",{"n":"Tremolator","maker":"Soundtoys","group":"Движение","line":"Включает и выключает громкость в ритм","order":15,"done":false,"date":"","note":""}],["panman",{"n":"PanMan","maker":"Soundtoys","group":"Движение","line":"Гоняет звук между левым и правым ухом","order":16,"done":false,"date":"","note":""}],["rack",{"n":"Effect Rack","maker":"Soundtoys","group":"Всё вместе","line":"Коробка, в которую складывают несколько плагинов","order":17,"done":false,"date":"","note":""}]]);
+const app = window.Telegram?.WebApp, box = app?.initData && app.isVersionAtLeast('6.9') ? app.CloudStorage : null;
+const ask = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('Telegram молчит')), 10000); box[m](...a, (e, r) => { clearTimeout(t); e ? no(new Error(String(e))) : ok(r); }); });
+const read = v => { try { const o = JSON.parse(v || 'null'); return o && typeof o === 'object' ? o : null; } catch { return null; } };
+let mine = new Map(), last = '', cb = null, busy = false, writes = 0;
+const emit = force => { const all = new Map(BASE); for (const [k, v] of mine) all.set(k, { ...BASE.get(k), ...v }); for (const [k, v] of all) if (v.gone || !v.n) all.delete(k); const j = JSON.stringify([...all]); if (!force && j === last) return; last = j; cb?.({ metadata: { fromCache: false }, docs: [...all].map(([id, d]) => ({ id, exists: true, data: () => d })) }); };
+const load = async () => { if (busy || writes) return; busy = true; const w = writes; try { const keys = await ask('getKeys'), got = keys.length ? await ask('getItems', keys) : {}; if (!writes && w === writes) { mine = new Map(Object.entries(got).map(([k, v]) => [k, read(v)]).filter(x => x[1])); emit(!last); } } finally { busy = false; } };
+const save = async (id, f) => { writes++; try { const o = f(read(await ask('getItem', id)) || {}); if (o) { await ask('setItem', id, JSON.stringify(o)); mine.set(id, o); } else { await ask('removeItem', id); mine.delete(id); } } finally { writes--; } if (!writes) emit(); };
+const db = { collection: () => ({ limit() { return this; }, onSnapshot(ok, no) { cb = ok; load().catch(no); const again = () => { if (!document.hidden) load().catch(() => {}); }; setInterval(again, 8000); document.addEventListener('visibilitychange', again); app.onEvent('activated', again); } }),
+  doc: p => { const id = p.split('/')[1]; return { set: d => save(id, () => ({ ...d })), update: d => save(id, o => ({ ...o, ...d })), delete: () => save(id, () => BASE.has(id) ? { gone: true } : null) }; } };
+window.claude = { use: async n => n === 'db' && box ? db : null };
+if (app?.initData) { app.ready(); app.expand(); try { app.setHeaderColor('#dedfdf'); app.setBackgroundColor('#dedfdf'); } catch {} try { app.disableVerticalSwipes?.(); } catch {} }
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), COL = 'plugins', two = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; }, nice = s => /^\d{4}-\d\d-\d\d$/.test(s) ? s.split('-').reverse().join('.') : '';
+let db = null, live = false, filter = 'all', open = '', timer = 0, bad = false;
+const server = new Map(), fly = new Map(), pend = new Map(), rows = new Map(), heads = new Map(), wait = {};
+const item = id => ({ ...server.get(id), ...fly.get(id), ...pend.get(id) });
+const ids = () => [...new Set([...server.keys(), ...fly.keys(), ...pend.keys()])].filter(id => item(id).n && !item(id).gone).sort((a, b) => (item(a).order ?? 1e15) - (item(b).order ?? 1e15) || (a < b ? -1 : 1));
+function say(t, label, fn, ms) { clearTimeout(timer); $('bar').hidden = !t; $('say').textContent = t || ''; $('act').hidden = !label; $('act').textContent = label || ''; $('act').onclick = fn || null; if (ms) timer = setTimeout(() => say(''), ms); }
+
+// запись: по одной на плагин, новые изменения ждут своей очереди
+function put(id, o) { pend.set(id, { ...pend.get(id), ...o }); paint(); flush(id); }
+async function flush(id) {
+  if (!db || !live || fly.has(id) || !pend.has(id)) return; const o = pend.get(id); pend.delete(id); fly.set(id, o); const ref = db.doc(COL + '/' + id);
+  try { if (o.gone) { await ref.delete(); server.delete(id); } else if (server.has(id)) await ref.update(o); else await ref.set(o); if (!o.gone) server.set(id, { ...server.get(id), ...o }); fly.delete(id); if (bad && !pend.size) { bad = false; say(''); } }
+  catch (e) { fly.delete(id); pend.set(id, { ...o, ...pend.get(id) }); paint(); bad = true; say('Не сохранилось. Проверь интернет.', 'Повторить', () => { say('Сохраняю…'); [...pend.keys()].forEach(flush); }); return; }
+  paint(); flush(id);
+}
+function row(id) {
+  const el = document.createElement('div'); el.className = 'row';
+  el.innerHTML = `<button class="lamp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="head" type="button"><b></b><span class="ln"></span><span class="dt"></span><span class="my"></span></button><div class="more" hidden><label>Заметка<textarea maxlength="3000"></textarea></label><div class="foot"><label>Когда прошёл<input type="date"></label><button class="btn del" type="button">Удалить из списка</button></div></div>`;
+  const q = s => el.querySelector(s), t = q('textarea'), d = q('input'); t.id = 't-' + id; d.id = 'd-' + id;
+  q('.lamp').onclick = () => { const on = !item(id).done; put(id, { done: on, date: on ? today() : '' }); };
+  q('.head').onclick = () => { open = open === id ? '' : id; paint(); };
+  const save = () => { clearTimeout(wait[id]); delete wait[id]; if (t.value !== (item(id).note || '')) put(id, { note: t.value }); };
+  t.oninput = () => { clearTimeout(wait[id]); wait[id] = setTimeout(save, 700); }; t.onblur = save; el.save = save;
+  d.onchange = () => { if (d.value) put(id, { done: true, date: d.value }); };
+  q('.del').onclick = () => { save(); const { gone, ...was } = item(id); if (open === id) open = ''; put(id, { gone: true }); say(`Удалил: ${was.n}`, 'Вернуть', () => { say(''); back(id, was); }, 9000); };
+  return el;
+}
+function back(id, was) { if (fly.has(id)) return setTimeout(() => back(id, was), 150); pend.delete(id); if (server.has(id)) return paint(); put(id, was); }
+const set = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+function paint() {
+  if (!live) return; const all = ids(), nd = all.filter(i => item(i).done).length, list = $('list'), want = [], seen = new Set(), makers = [...new Set(all.map(i => item(i).maker || 'Другие'))];
+  set($('count'), all.length ? `Пройдено ${nd} из ${all.length}` : ''); const st = $('strip'); while (st.children.length > all.length) st.lastChild.remove(); while (st.children.length < all.length) st.append(document.createElement('i')); all.forEach((id, i) => st.children[i].classList.toggle('on', !!item(id).done));
+  const head = (tag, key, text) => { let h = heads.get(tag + key); if (!h) { h = document.createElement(tag); h.textContent = text; heads.set(tag + key, h); } want.push(h); };
+  for (const m of makers) { let first = true, g0 = ''; for (const id of all) { const p = item(id); if ((p.maker || 'Другие') !== m) continue; if (filter !== 'all' && (filter === 'done') !== !!p.done && open !== id) continue; if (first) { head('h2', m, m); first = false; } if (p.group && p.group !== g0) { head('h3', m + '/' + p.group, p.group); g0 = p.group; }
+    if (!rows.has(id)) rows.set(id, row(id)); const el = rows.get(id), q = s => el.querySelector(s), t = q('textarea'), d = q('input'), op = open === id; want.push(el); seen.add(id); el.classList.toggle('done', !!p.done);
+    q('.lamp').setAttribute('aria-pressed', !!p.done); q('.lamp').setAttribute('aria-label', 'Пройден: ' + p.n); q('.head').setAttribute('aria-expanded', op); set(q('b'), p.n); set(q('.ln'), p.line || ''); q('.ln').hidden = !p.line; const when = p.done && nice(p.date || ''); set(q('.dt'), when ? 'Пройден ' + when : ''); q('.dt').hidden = !when;
+    const note = (p.note || '').trim().split('\n')[0]; set(q('.my'), note.length > 90 ? note.slice(0, 90) + '…' : note); q('.my').hidden = !note || op; q('.more').hidden = !op; if (document.activeElement !== t && !wait[id] && t.value !== (p.note || '')) t.value = p.note || ''; if (document.activeElement !== d && d.value !== (p.date || '')) d.value = p.date || ''; } }
+  want.forEach((el, i) => { if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); }); while (list.children.length > want.length) list.lastChild.remove(); for (const id of [...rows.keys()]) if (!all.includes(id)) rows.delete(id);
+  const msg = $('msg'); msg.hidden = !!want.length; set(msg, !all.length ? 'Список пока пустой. Добавь первый плагин ниже.' : filter === 'done' ? 'Пока ничего не пройдено.' : 'Всё пройдено.');
+  const mk = $('makers'); if (mk.dataset.k !== makers.join('|')) { mk.dataset.k = makers.join('|'); mk.replaceChildren(...makers.map(m => Object.assign(document.createElement('option'), { value: m }))); }
+}
+const pick = f => { filter = f; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.f === f); paint(); };
+document.querySelector('nav').onclick = e => { const f = e.target.dataset.f; if (f) pick(f); };
+if (!window.Telegram?.WebApp?.initData) { document.querySelector('nav').hidden = $('add').hidden = true; }
+$('add').onsubmit = e => { e.preventDefault(); const n = $('fn').value.trim(), m = $('fm').value.trim() || 'Другие'; if (!n) return; if (!live) return say('Список ещё не загрузился. Подожди немного.', '', null, 4000); const same = ids().find(i => item(i).n.toLowerCase() === n.toLowerCase()); if (same) return say(`${item(same).n} уже есть в списке.`, '', null, 4000);
+  const maker = [...new Set(ids().map(i => item(i).maker))].find(x => x && x.toLowerCase() === m.toLowerCase()) || m, id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (filter === 'done') pick('all'); put(id, { n, maker, group: '', line: '', order: Date.now(), done: false, date: '', note: '' }); $('add').reset(); say(`Добавил: ${n}`, '', null, 3000); };
+const saveAll = () => rows.forEach(el => el.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) saveAll(); }); addEventListener('pagehide', saveAll); addEventListener('online', () => [...pend.keys()].forEach(flush));
+
+const start = async s => {
+  open = s.open || ''; $('fn').value = s.fn || ''; $('fm').value = s.fm || ''; pick(s.filter || 'all');
+  const slow = setTimeout(() => { if (!live) set($('msg'), 'Долго загружается. Проверь интернет.'); }, 10000);
+  try { db = await window.claude?.use?.('db') || null; } catch { db = null; }
+  if (!db) { clearTimeout(slow); set($('msg'), 'Эта страничка открывается в Telegram: зайди в бота @aethlyricsbot и нажми «Мои плагины».'); return; }
+  db.collection(COL).limit(1000).onSnapshot(snap => { if (!live && snap.metadata?.fromCache && !snap.docs.length) return; clearTimeout(slow); live = true; const now = new Set(); snap.docs.forEach(d => { now.add(d.id); server.set(d.id, { ...d.data() }); }); for (const id of [...server.keys()]) if (!now.has(id) && !fly.has(id)) server.delete(id); paint(); [...pend.keys()].forEach(flush); }, () => { clearTimeout(slow); if (!live) set($('msg'), 'Список не загрузился. Закрой и открой ещё раз.'); else say('Связь прервалась. Открой страничку ещё раз.', '', null); });
+};
+const hot = window.claude?.hot; hot?.snapshot?.(() => { saveAll(); return { open, filter, fn: $('fn').value, fm: $('fm').value }; }); hot?.ready ? hot.ready(d => start(d || {})) : start(hot?.data ?? {});
+}
+</script></body></html>
